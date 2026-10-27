@@ -1,0 +1,29 @@
+# Backend (Java / Maven)
+backend/target/
+backend/*.db
+backend/*.db-journal
+backend/uploads/*
+*.log
+
+# Секреты и локальные настройки
+.env
+*.env
+
+# Редакторы
+.vscode/
+.idea/
+*.iml
+
+# Админ-панель (React)
+admin-panel/node_modules/
+admin-panel/dist/
+
+# Мобильное приложение (Flutter)
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/.packages
+
+# Система
+Thumbs.db
+.DS_Store
