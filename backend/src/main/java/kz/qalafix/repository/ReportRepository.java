@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import kz.qalafix.entity.ReportStatus;
+import kz.qalafix.entity.Category;
 import kz.qalafix.entity.User;
 
 import kz.qalafix.entity.Report;
@@ -26,4 +27,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
                         @Param("status") ReportStatus status,
                         @Param("fromTime") LocalDateTime fromTime,
                         @Param("toTime") LocalDateTime toTime);
+
+    long countByStatus(ReportStatus status);
+
+    long countByCategory(Category category);
 }
