@@ -51,6 +51,9 @@ public class Report {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt = LocalDateTime.now();
 
+    @Column(name = "photo_file")
+    private String photoFile;
+
     public Report() {
     }
 
@@ -81,4 +84,7 @@ public class Report {
 
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public String getPhotoFile() { return photoFile; }
+    public void setPhotoFile(String photoFile) { this.photoFile = photoFile; }
 }

@@ -86,7 +86,8 @@ public class ReportService {
                 report.getLongitude(),
                 report.getStatus().name(),
                 report.getCreatedAt(),
-                voteRepository.countByReport(report));
+                voteRepository.countByReport(report),
+                report.getPhotoFile() != null);
     }
 
     private ResponseStatusException badRequest(String message) {

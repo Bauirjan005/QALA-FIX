@@ -13,5 +13,6 @@ public record ReportResponse(
         double longitude,
         String status,
         LocalDateTime createdAt,
-        long votes) {
+        long votes,
+        boolean hasPhoto) {
 }
