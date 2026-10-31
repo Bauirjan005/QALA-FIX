@@ -1,21 +1,43 @@
 import { useEffect, useState } from 'react'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import { api, clearToken, getToken } from './services/api'
+import type { User } from './types'
 
 export default function App() {
-  const [status, setStatus] = useState<string>('проверяю...')
+  const [user, setUser] = useState<User | null>(null)
+  const [checking, setChecking] = useState(true)
 
   useEffect(() => {
-    fetch('/api/v1/health')
-      .then((response) => response.json())
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus('нет связи с сервером'))
+    if (!getToken()) {
+      setChecking(false)
+      return
+    }
+    api
+      .me()
+      .then((me) => {
+        if (me.role === 'ADMIN') {
+          setUser(me)
+        } else {
+          clearToken()
+        }
+      })
+      .catch(() => clearToken())
+      .finally(() => setChecking(false))
   }, [])
 
-  return (
-    <main style={{ fontFamily: 'sans-serif', padding: 24 }}>
-      <h1>QalaFix: панель администратора</h1>
-      <p>
-        Состояние сервера: <strong>{status}</strong>
-      </p>
-    </main>
+  function handleLogout() {
+    clearToken()
+    setUser(null)
+  }
+
+  if (checking) {
+    return <p style={{ fontFamily: 'sans-serif', padding: 24 }}>Загрузка...</p>
+  }
+
+  return user ? (
+    <HomePage user={user} onLogout={handleLogout} />
+  ) : (
+    <LoginPage onLoggedIn={setUser} />
   )
 }
