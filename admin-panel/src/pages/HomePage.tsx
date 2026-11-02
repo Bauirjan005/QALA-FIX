@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import ReportDetailPage from './ReportDetailPage'
+import ReportsPage from './ReportsPage'
 import type { User } from '../types'
 
 interface Props {
@@ -6,6 +9,8 @@ interface Props {
 }
 
 export default function HomePage({ user, onLogout }: Props) {
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24 }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -15,7 +20,12 @@ export default function HomePage({ user, onLogout }: Props) {
           <button onClick={onLogout}>Выйти</button>
         </div>
       </header>
-      <p>Здесь появится список обращений.</p>
+
+      {selectedId === null ? (
+        <ReportsPage onOpen={setSelectedId} onUnauthorized={onLogout} />
+      ) : (
+        <ReportDetailPage id={selectedId} onBack={() => setSelectedId(null)} onUnauthorized={onLogout} />
+      )}
     </main>
   )
 }

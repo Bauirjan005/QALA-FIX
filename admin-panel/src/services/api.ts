@@ -1,4 +1,11 @@
-import type { LoginResponse, User } from '../types'
+import type {
+  AdminCategory,
+  LoginResponse,
+  Report,
+  ReportComment,
+  ReportFilters,
+  User,
+} from '../types'
 
 const TOKEN_KEY = 'qalafix_token'
 
@@ -23,15 +30,20 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const headers = new Headers(options.headers)
-  headers.set('Accept', 'application/json')
-  if (options.body) {
-    headers.set('Content-Type', 'application/json')
-  }
+function authHeaders(): Headers {
+  const headers = new Headers()
   const token = getToken()
   if (token) {
     headers.set('Authorization', `Bearer ${token}`)
+  }
+  return headers
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = authHeaders()
+  headers.set('Accept', 'application/json')
+  if (options.body) {
+    headers.set('Content-Type', 'application/json')
   }
 
   const response = await fetch(`/api/v1${path}`, { ...options, headers })
@@ -39,6 +51,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new ApiError(response.status, `HTTP ${response.status}`)
   }
   return (await response.json()) as T
+}
+
+async function fetchPhoto(id: number): Promise<Blob> {
+  const response = await fetch(`/api/v1/reports/${id}/photo`, { headers: authHeaders() })
+  if (!response.ok) {
+    throw new ApiError(response.status, `HTTP ${response.status}`)
+  }
+  return response.blob()
 }
 
 export const api = {
@@ -49,4 +69,22 @@ export const api = {
     }),
 
   me: () => request<User>('/me'),
+
+  adminCategories: () => request<AdminCategory[]>('/admin/categories'),
+
+  reports: (filters: ReportFilters) => {
+    const params = new URLSearchParams()
+    if (filters.categoryId) params.set('categoryId', filters.categoryId)
+    if (filters.status) params.set('status', filters.status)
+    if (filters.from) params.set('from', filters.from)
+    if (filters.to) params.set('to', filters.to)
+    const query = params.toString()
+    return request<Report[]>(query ? `/reports?${query}` : '/reports')
+  },
+
+  report: (id: number) => request<Report>(`/reports/${id}`),
+
+  comments: (id: number) => request<ReportComment[]>(`/reports/${id}/comments`),
+
+  photo: fetchPhoto,
 }
