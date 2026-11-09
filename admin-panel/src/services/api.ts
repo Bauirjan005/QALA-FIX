@@ -4,6 +4,7 @@ import type {
   Report,
   ReportComment,
   ReportFilters,
+  ReportStatus,
   User,
 } from '../types'
 
@@ -85,6 +86,18 @@ export const api = {
   report: (id: number) => request<Report>(`/reports/${id}`),
 
   comments: (id: number) => request<ReportComment[]>(`/reports/${id}/comments`),
+
+  changeStatus: (id: number, status: ReportStatus) =>
+    request<Report>(`/admin/reports/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+
+      addComment: (id: number, text: string, internal: boolean) =>
+    request<ReportComment>(`/reports/${id}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ text, internal }),
+    }),
 
   photo: fetchPhoto,
 }

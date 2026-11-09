@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import StatusBadge from '../components/StatusBadge'
+import StatusChanger from '../components/StatusChanger'
 import { ApiError, api } from '../services/api'
 import type { Report, ReportComment } from '../types'
+import CommentForm from '../components/CommentForm'
 
 interface Props {
   id: number
@@ -70,6 +72,13 @@ export default function ReportDetailPage({ id, onBack, onUnauthorized }: Props) 
       </h2>
       <p style={{ whiteSpace: 'pre-wrap' }}>{report.description}</p>
 
+      <StatusChanger
+        reportId={report.id}
+        current={report.status}
+        onChanged={setReport}
+        onUnauthorized={onUnauthorized}
+      />
+
       <ul style={{ lineHeight: 1.8 }}>
         <li>Категория: {report.categoryName}</li>
         <li>Автор: {report.authorName ?? '—'}</li>
@@ -104,6 +113,11 @@ export default function ReportDetailPage({ id, onBack, onUnauthorized }: Props) 
           <div style={{ whiteSpace: 'pre-wrap' }}>{c.text}</div>
         </div>
       ))}
+            <CommentForm
+        reportId={report.id}
+        onAdded={(comment) => setComments((previous) => [...previous, comment])}
+        onUnauthorized={onUnauthorized}
+      />
     </section>
   )
 }
