@@ -65,3 +65,11 @@ export interface ReportFilters {
   from?: string
   to?: string
 }
+
+export interface StatsResponse {
+  total: number
+  resolved: number
+  resolvedPercent: number
+  byStatus: Record<ReportStatus, number>
+  byCategory: Record<string, number>
+}

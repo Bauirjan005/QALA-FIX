@@ -1,7 +1,16 @@
 import { useState } from 'react'
+import TabBar from '../components/TabBar'
 import ReportDetailPage from './ReportDetailPage'
 import ReportsPage from './ReportsPage'
+import StatsPage from './StatsPage'
 import type { User } from '../types'
+
+type TabId = 'reports' | 'stats'
+
+const TABS: { id: TabId; label: string }[] = [
+  { id: 'reports', label: 'Обращения' },
+  { id: 'stats', label: 'Статистика' },
+]
 
 interface Props {
   user: User
@@ -9,7 +18,14 @@ interface Props {
 }
 
 export default function HomePage({ user, onLogout }: Props) {
+  const [tab, setTab] = useState<TabId>('reports')
   const [selectedId, setSelectedId] = useState<number | null>(null)
+
+  // При любой смене вкладки открытая карточка закрывается и показывается список.
+  function changeTab(next: TabId) {
+    setSelectedId(null)
+    setTab(next)
+  }
 
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24 }}>
@@ -21,7 +37,11 @@ export default function HomePage({ user, onLogout }: Props) {
         </div>
       </header>
 
-      {selectedId === null ? (
+      <TabBar tabs={TABS} active={tab} onChange={changeTab} />
+
+      {tab === 'stats' ? (
+        <StatsPage onUnauthorized={onLogout} />
+      ) : selectedId === null ? (
         <ReportsPage onOpen={setSelectedId} onUnauthorized={onLogout} />
       ) : (
         <ReportDetailPage id={selectedId} onBack={() => setSelectedId(null)} onUnauthorized={onLogout} />
