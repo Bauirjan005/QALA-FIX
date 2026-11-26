@@ -102,5 +102,17 @@ export const api = {
 
   stats: () => request<StatsResponse>('/admin/stats'),
 
+  createCategory: (name: string) =>
+    request<AdminCategory>('/admin/categories', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    }),
+
+  updateCategory: (id: number, changes: { name?: string; active?: boolean }) =>
+    request<AdminCategory>(`/admin/categories/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(changes),
+    }),
+
   photo: fetchPhoto,
 }
